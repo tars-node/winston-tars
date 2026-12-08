@@ -28,7 +28,7 @@
   ],
   "dependencies" : {
     "strftime" : "0.10.0",
-    "async" : "2.5.0",
+    "async" : "2.6.4",
     "@tars/stream" : "^2.1.2",
     "@tars/rpc" : "^2.0.17",
     "@tars/utils" : "^2.1.0"

@@ -1,6 +1,6 @@
 {
   "name": "@tars/winston-tars",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "types": "winston-tars.d.ts",
   "description": "基于 winston 的扩展，以提供符合 TARS 框架的日志格式与输出",
   "scripts": {
@@ -29,9 +29,9 @@
   "dependencies" : {
     "strftime" : "0.10.0",
     "async" : "2.5.0",
-    "@tars/stream" : "latest",
-    "@tars/rpc" : "latest",
-    "@tars/utils" : "latest"
+    "@tars/stream" : "^2.1.2",
+    "@tars/rpc" : "^2.0.17",
+    "@tars/utils" : "^2.1.0"
   },
   "peerDependencies": {
     "winston": ">=2.0.0 <3"

@@ -195,7 +195,7 @@ When the service process (Worker) opens the log file for writing, it sends a mes
 ```js
 {
 	cmd: 'log: rotate',
-	msg: {
+	data: {
 		filename: String, // file name
 		interval: Number, // how often to open the file
 		maxFiles: Number, // Maximum number of files
@@ -209,7 +209,7 @@ After the master process receives the message, it needs to pass it to the `TarsR
 ```js
 worker.on ('message', function (msg) {
 if (msg && typeof msg === 'object' && msg.cmd === 'log: rotate') {
-var data = msg.msg;
+var data = msg.data;
 TarsRotate.Master.start (data.filename, data.interval, data.maxFiles, data.maxSize, data.concatStr);
 }
 });
@@ -295,12 +295,17 @@ __options__:
 * __tarsConfig__: tars configuration file path or configured `@ tars / utils.Config` instance
 * __tarsLogServant__: remote log service Servant Obj, *read configuration file `tars.application.server.log` section by default*
 * __interval__: Interval for sending logs, *The default value is 500ms*
+* __bufferSize__: Maximum number of queued remote logs. The oldest entry is dropped and its callback receives an error when the queue is full, *default is 10000*
+* __maxRetries__: Maximum retries after a remote batch fails, *default is 2*
+* __retryInterval__: Initial retry delay with exponential backoff, *default is 1000ms*
 * __format__: interval for creating a new file, as a DateFormat object, *default value is FORMAT.LogByDay*
 * __hasSufix__: whether the log file name has a .log suffix, *default is true*
 * __hasAppNamePrefix__: Whether to allow the framework to add a business-related identifier to the log file name. *The default value is true*
 * __concatStr__: The connector between user-defined characters and date characters in the log file name. *The default value is _*
 * __separ__: separator between log content items, *default is |*
 * __formatter__: Define the log content formatting method, *The default value is Formatter.Detail()*
+
+Log callbacks are acknowledged only after the remote batch succeeds. Failures emit an `error` event and are retried according to the configured policy. `close()` waits for the current batch before disconnecting.
 
 _Please note: `TarsRemote`` options.format` cannot be `FORMAT.LogByCustom`_
 

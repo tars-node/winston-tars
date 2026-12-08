@@ -196,7 +196,7 @@ __options__:
 ``` js
 {
 	cmd : 'log:rotate',
-	msg : {
+	data : {
 		filename : String, //文件名
 		interval : Number, //多久打开一回文件
 		maxFiles : Number, //最大文件数
@@ -210,7 +210,7 @@ __options__:
 ``` js
 worker.on('message', function(msg) {
 	if (msg && typeof msg === 'object' && msg.cmd === 'log:rotate') {
-		var data = msg.msg;	
+		var data = msg.data;
 		TarsRotate.Master.start(data.filename, data.interval, data.maxFiles, data.maxSize, data.concatStr);
 	}
 });
@@ -296,12 +296,17 @@ __options__:
 * __tarsConfig__: tars配置文件路径 或 已配置的 `@tars/utils.Config` 实例  
 * __tarsLogServant__: 远程日志服务 Servant Obj，*默认读取配置文件 `tars.application.server.log` 节*
 * __interval__: 发送日志的间隔， *默认值为 500ms*  
+* __bufferSize__: 远程发送队列最大长度，超出后丢弃最旧日志并通过 callback 报错，*默认值为 10000 条*
+* __maxRetries__: 远程批量发送失败后的最大重试次数，*默认值为 2 次*
+* __retryInterval__: 首次重试等待时间，后续按指数退避，*默认值为 1000ms*
 * __format__: 创建新文件的间隔，为 DateFormat 对象， *默认值为 FORMAT.LogByDay*  
 * __hasSufix__: 日志文件名是否带.log后缀， *默认值为 true*  
 * __hasAppNamePrefix__: 是否允许框架在日志文件名上增加业务相关的标识， *默认值为 true*  
 * __concatStr__: 日志文件名中用户自定义字符与日期字符间的连接符， *默认值为 _*  
 * __separ__: 日志内容项之间的分隔符， *默认值为 |*  
 * __formatter__: 定义日志内容格式化方法， *默认值为 Formatter.Detail()*  
+
+远程批量发送成功后才会调用日志 callback；失败会触发 `error` 事件并按配置重试。调用 `close()` 时会等待当前批次完成后再断开连接。
 
 _请注意：在 `TarsRemote` 中 `options.format` 不能为 `FORMAT.LogByCustom`_
 

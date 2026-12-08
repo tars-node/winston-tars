@@ -58,6 +58,11 @@ TarsRotate.prototype._checkfile = function(cb) {
 			this.options.concatStr,
 			cb);
 	} else {
+		if (typeof process.send !== 'function') {
+			cb(new Error('cannot request log rotation without an IPC channel'));
+			return;
+		}
+
 		try {
 			process.send({
 				cmd : 'log:rotate',
@@ -68,10 +73,12 @@ TarsRotate.prototype._checkfile = function(cb) {
 					maxSize : this.options.maxSize,
 					concatStr : this.options.concatStr
 				}
+			}, function(err) {
+				cb(err || null);
 			});
-		} catch(e) {}
-		
-		cb();
+		} catch(e) {
+			cb(e);
+		}
 	}
 };
 

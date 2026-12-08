@@ -1,8 +1,11 @@
 {
   "name": "@tars/winston-tars",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "types": "winston-tars.d.ts",
   "description": "基于 winston 的扩展，以提供符合 TARS 框架的日志格式与输出",
+  "scripts": {
+    "test": "mocha -R spec test"
+  },
   "author": {
     "name": "Superzheng",
     "email": "superzheng@tencent.com"
@@ -32,6 +35,10 @@
   },
   "peerDependencies": {
     "winston": ">=2.0.0 <3"
+  },
+  "devDependencies": {
+    "mocha": "^6.2.3",
+    "winston": "2.4.1"
   },
   "license" : "BSD-3-Clause"
 }

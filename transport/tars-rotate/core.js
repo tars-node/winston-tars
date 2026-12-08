@@ -28,10 +28,16 @@ exports.rotate = function(dirname, basename, extname, filename, maxFiles, maxSiz
 				cb && cb(err);
 				return;
 			}
+			cb && cb(null, false);
+			return;
 		}
 
 		if (stats && stats.size > maxSize) {
-			fs.unlink(path.join(dirname, basename + '_' + (maxFiles - 1) + extname), function() {
+			fs.unlink(path.join(dirname, basename + concatStr + (maxFiles - 1) + extname), function(unlinkErr) {
+				if (unlinkErr && unlinkErr.code !== 'ENOENT') {
+					cb && cb(unlinkErr);
+					return;
+				}
 				var i, list = [];
 				for (i = maxFiles - 2; i > 0; i -= 1) {
 					list.push({
@@ -41,12 +47,16 @@ exports.rotate = function(dirname, basename, extname, filename, maxFiles, maxSiz
 				}
 
 				async.eachSeries(list, function(item, callback) {
-					fs.rename(item.oldPath, item.newPath, function() {
-						callback();
+					fs.rename(item.oldPath, item.newPath, function(renameErr) {
+						callback(renameErr && renameErr.code !== 'ENOENT' ? renameErr : null);
 					});
-				}, function() {
-					fs.rename(filename, path.join(dirname, basename + concatStr + '1' + extname), function() {
-						cb && cb(null, true);
+				}, function(renameErr) {
+					if (renameErr) {
+						cb && cb(renameErr);
+						return;
+					}
+					fs.rename(filename, path.join(dirname, basename + concatStr + '1' + extname), function(currentRenameErr) {
+						cb && cb(currentRenameErr || null, !currentRenameErr);
 					});
 				});
 			});
